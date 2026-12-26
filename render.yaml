@@ -1,0 +1,17 @@
+# The public demo, on Render's free plan. The database is a free one on Neon,
+# because Render deletes its free databases after a month.
+services:
+  - type: web
+    name: xquite
+    runtime: docker
+    plan: free
+    region: oregon # keep this close to the database
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass # only when every test on GitHub passes
+    envVars:
+      - key: DATABASE_URL
+        sync: false # pasted in by hand on Render, never saved here
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PUBLIC_DEMO
+        value: "true"

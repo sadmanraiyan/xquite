@@ -49,3 +49,30 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build:web
+
+  # Builds the real server image and checks that it starts.
+  image:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t xquite .
+      - run: >-
+          docker run -d --name xquite --network host
+          -e DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+          -e JWT_SECRET=only-for-this-test-and-long-enough
+          -e PUBLIC_DEMO=true xquite
+      - run: curl -fsS --retry 15 --retry-delay 2 --retry-all-errors localhost:8000/api/health
+      - run: curl -fsS localhost:8000/ | grep -q XquitE
+      - run: curl -fsS -X POST localhost:8000/api/auth/demo -o /dev/null
+      - if: failure()
+        run: docker logs xquite

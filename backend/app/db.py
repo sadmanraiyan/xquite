@@ -6,7 +6,13 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.config import settings
 
 # hide_parameters keeps amounts and descriptions out of error messages.
-engine = create_engine(settings.database_url, pool_pre_ping=True, hide_parameters=True)
+# Hosted databases often share connections, which breaks saved statements.
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    hide_parameters=True,
+    connect_args={"prepare_threshold": None},
+)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 

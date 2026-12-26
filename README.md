@@ -45,6 +45,8 @@ Open http://localhost:8081 and press **Try the demo**. To use the import yoursel
 
 **As one server:** `docker compose up --build`, then open http://localhost:8000.
 
+**Online:** `render.yaml` sets up a public demo on Render. Paste in a Postgres link as `DATABASE_URL`. Sign ups are off there, so nobody leaves real bank data on it.
+
 ## Test it
 
 ```bash

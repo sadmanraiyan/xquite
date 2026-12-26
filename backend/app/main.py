@@ -40,6 +40,11 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@api.get("/config")
+def config() -> dict[str, bool]:
+    return {"public_demo": settings.public_demo}
+
+
 for module in (auth, accounts, transactions, insights, goals):
     api.include_router(module.router)
 app.include_router(api)

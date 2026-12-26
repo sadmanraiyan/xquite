@@ -7,6 +7,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
+from app.config import settings
 from app.models import User
 from app.rate_limit import limit_auth
 from app.schemas import SignUp, Token, UserOut
@@ -20,6 +21,8 @@ limited = [Depends(limit_auth)]
 
 @router.post("/auth/signup", response_model=UserOut, status_code=201, dependencies=limited)
 def sign_up(body: SignUp, db: DB):
+    if settings.public_demo:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Sign ups are off. Try the demo instead.")
     user = User(email=body.email.lower(), password_hash=hash_password(body.password))
     db.add(user)
     try:

@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Engraving } from '@/Engraving';
@@ -12,6 +12,8 @@ import { useDisplay } from '@/display';
 import { useSession } from '@/session';
 import { WIDE } from '@/theme';
 import { Button, Field, Heading, Problem, Text, useAction } from '@/ui';
+
+const CODE = 'https://github.com/sadmanraiyan/xquite';
 
 export default function Welcome() {
   const { color } = useDisplay();
@@ -104,6 +106,13 @@ function Entry() {
   const [password, setPassword] = useState('');
   const demo = useAction();
   const form = useAction();
+  // null until the server says which kind of copy this is.
+  const [publicDemo, setPublicDemo] = useState<boolean | null>(null);
+  useEffect(() => {
+    request<{ public_demo: boolean }>('/config', null)
+      .then((config) => setPublicDemo(config.public_demo))
+      .catch(() => setPublicDemo(false));
+  }, []);
 
   const ready = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length >= (creating ? 10 : 1);
   const submit = () =>
@@ -122,13 +131,34 @@ function Entry() {
       await signIn(reply.access_token);
     });
 
-  return (
-    <View style={{ gap: 18, width: '100%', maxWidth: 400 }}>
+  const start = (
+    <>
       <Button icon="play" label="Try the demo" busy={demo.busy} onPress={tryDemo} />
       <Text size={14} tone="muted" style={{ textAlign: 'center' }}>
         Four months of made up statements. No sign up needed.
       </Text>
       <Problem text={demo.error} />
+    </>
+  );
+  if (publicDemo !== false)
+    return (
+      <View style={{ gap: 18, width: '100%', maxWidth: 400 }}>
+        {start}
+        {publicDemo ? (
+          <>
+            <View style={{ height: 1, backgroundColor: color.line, marginVertical: 6 }} />
+            <Text size={15} style={{ textAlign: 'center' }}>
+              This is a public demo, so please don’t upload real bank statements.
+            </Text>
+            <Button look="line" icon="logo-github" label="See the code" onPress={() => Linking.openURL(CODE)} />
+          </>
+        ) : null}
+      </View>
+    );
+
+  return (
+    <View style={{ gap: 18, width: '100%', maxWidth: 400 }}>
+      {start}
       <View style={{ height: 1, backgroundColor: color.line, marginVertical: 6 }} />
       <Heading size={22}>{creating ? 'Create your account' : 'Log in'}</Heading>
       <Field

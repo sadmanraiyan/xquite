@@ -1,8 +1,10 @@
 import logging
 import re
 
+import pytest
 from sqlalchemy import func, select
 
+from app.config import Settings, settings
 from app.db import SessionLocal
 from app.main import app, drop_query
 from app.models import Account, Import, Transaction, User
@@ -53,7 +55,14 @@ def test_deleting_my_account_removes_everything_of_mine_only(client, login, new_
             assert db.scalar(select(func.count()).select_from(table)) == 1
 
 
-PUBLIC = {"/api/health", "/api/categories", "/api/auth/signup", "/api/auth/login", "/api/auth/demo"}
+PUBLIC = {
+    "/api/health",
+    "/api/config",
+    "/api/categories",
+    "/api/auth/signup",
+    "/api/auth/login",
+    "/api/auth/demo",
+}
 
 
 def every_endpoint() -> set[tuple[str, str]]:
@@ -108,3 +117,18 @@ def test_searches_stay_out_of_the_server_log():
     record = logging.LogRecord("uvicorn.access", 20, "", 0, '%s - "%s %s HTTP/%s" %d', args, None)
     assert drop_query(record)
     assert "secret" not in record.getMessage()
+
+
+def test_the_public_demo_has_no_sign_ups(client, monkeypatch):
+    assert client.get("/config").json() == {"public_demo": False}
+    monkeypatch.setattr(settings, "public_demo", True)
+    assert client.get("/config").json() == {"public_demo": True}
+    body = {"email": "sam@example.com", "password": "a long test password"}
+    assert client.post("/auth/signup", json=body).status_code == 403
+    assert client.post("/auth/demo").status_code == 201
+
+
+@pytest.mark.parametrize("scheme", ["postgres", "postgresql", "postgresql+psycopg"])
+def test_database_links_from_any_host_work(scheme):
+    made = Settings(database_url=f"{scheme}://a:b@host/db?sslmode=require", jwt_secret="x" * 32)
+    assert made.database_url == "postgresql+psycopg://a:b@host/db?sslmode=require"
