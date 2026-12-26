@@ -1,0 +1,15 @@
+fastapi==0.168.4
+uvicorn==0.55.0
+sqlalchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.11
+pydantic-settings==2.16.4
+python-multipart==0.0.36
+email-validator==2.4.0
+pyjwt==2.15.0
+argon2-cffi==25.1.0
+
+# development
+pytest==9.1.1
+httpx==0.29.0
+ruff==0.17.8

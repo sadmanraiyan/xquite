@@ -1,0 +1,17 @@
+# Real bank data must never reach GitHub
+private_data/
+*.csv
+!sample_data/*.csv
+
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+backend/web/
+app/dist/
+expo-env.d.ts
+.expo/
+.DS_Store
+*.dump

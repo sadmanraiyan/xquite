@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "XquitE",
+    "slug": "xquite",
+    "scheme": "xquite",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sadmanraiyan.xquite"
+    },
+    "android": {
+      "package": "com.sadmanraiyan.xquite",
+      "adaptiveIcon": {
+        "backgroundColor": "#141216",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "description": "Your finances, finally in sync"
+  }
+}

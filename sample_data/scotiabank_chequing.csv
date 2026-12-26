@@ -1,0 +1,4 @@
+Filter,Date,Description,Sub-description,Type of Transaction,Amount,Balance
+"December 2026, From date=2026-12-01, To date=2026-12-20","2026-12-15","withdrawal","Card Payment RBC Visa ","Debit","-53.90","846.10"
+"","2026-12-08","pos purchase","Corner Coffee ","Debit","-4.75","900.00"
+"","2026-12-01","service charge","Monthly fee waived ","Debit","0.00","904.75"
